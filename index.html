@@ -76,12 +76,13 @@ h1{grid-area:3/1;align-self:end;font-size:min(17vw,250px);margin:0 0 0 -.05em}
 @media(prefers-reduced-motion:reduce){.on .arm{animation:none}*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important}}
 .touch body::before{transition:background-color .45s}.touch li.on::after{transition:transform .45s var(--out)}.touch li a{transition:opacity .25s}
 .touch .stage>.on{transition:opacity .35s,translate .8s var(--out)}.touch .stage>*{transition:opacity .2s,translate .2s,visibility 0s .2s}
+nav a[hidden]{display:none}@media(max-width:379px){nav{margin-right:-8px}nav a{padding:0 8px}.lang button{min-width:32px}.lang{margin-left:-8px}}
 </style>
 </head>
 <body>
 <main>
 <div class="lang" role="group" aria-label="언어"><button type="button" lang="ko" aria-label="한국어" aria-pressed="true">한</button><button type="button" lang="en" aria-label="English" aria-pressed="false">En</button><button type="button" lang="ja" aria-label="日本語" aria-pressed="false">日</button></div>
-<nav aria-label="SNS"><a href="https://www.instagram.com/utami.zip">Instagram</a><a href="https://www.threads.com/@utami.zip">Threads</a></nav>
+<nav aria-label="SNS"><a id="mail" hidden></a><a href="https://www.instagram.com/utami.zip">Instagram</a><a href="https://www.threads.com/@utami.zip">Threads</a></nav>
 <div class="stage" id="stage" aria-hidden="true">
 <img class="back on" src="img/back.webp" alt="" width="1100" height="1004">
 <img class="dog" src="img/dog.webp" alt="" width="1100" height="637">
@@ -126,11 +127,14 @@ ul.addEventListener('click',e=>{if(slid)e.preventDefault()});
 {
 // 한·영·일. 웹 전시와 같은 규칙: 주소의 ?lang= > 전에 고른 언어 > 기기에 한국어가 있으면 한국어, 일본어 기기면 일본어, 나머지 영어
 const T={
-ko:{bio:'Storyteller. Dev, Director, Utada lover.',g:'언어',l:['방구석 인천공항 전시','Tami_U 티스토리','타미의 브런치스토리','탐편영화','Utami’s YouTube','왜 있는지 모르는 깃허브']},
-en:{bio:'Storyteller. Dev, Director, Utada lover.',g:'Language',l:['Airport show, from bed','Tami_U on Tistory','Tami’s Brunch Story','Tami Film','Utami’s YouTube','My mystery GitHub']},
-ja:{bio:'語り手。開発、ディレクター。宇多田好き。',g:'言語',l:['おうちで仁川空港の展示','Tami_U の Tistory','タミの Brunch Story','Tami Film','Utami の YouTube','なぜかある GitHub']}};
+ko:{bio:'Storyteller. Dev, Director, Utada lover.',g:'언어',m:['메일','협업 문의 메일 보내기','협업 문의','복사됨'],l:['방구석 인천공항 전시','Tami_U 티스토리','타미의 브런치스토리','탐편영화','Utami’s YouTube','왜 있는지 모르는 깃허브']},
+en:{bio:'Storyteller. Dev, Director, Utada lover.',g:'Language',m:['Mail','Email about working together','Working together','Copied'],l:['Airport show, from bed','Tami_U on Tistory','Tami’s Brunch Story','Tami Film','Utami’s YouTube','My mystery GitHub']},
+ja:{bio:'語り手。開発、ディレクター。宇多田好き。',g:'言語',m:['メール','お仕事のご相談メールを送る','お仕事のご相談','コピー済'],l:['おうちで仁川空港の展示','Tami_U の Tistory','タミの Brunch Story','Tami Film','Utami の YouTube','なぜかある GitHub']}};
 const D=document,as=[...D.querySelectorAll('#list a')],bs=[...D.querySelectorAll('.lang button')];
-const set=k=>{D.documentElement.lang=k;as.forEach((a,i)=>a.firstChild.data=T[k].l[i]);D.querySelector('.bio').textContent=T[k].bio;D.querySelector('meta[name=description]').content=T[k].bio;D.querySelector('.lang').setAttribute('aria-label',T[k].g);bs.forEach(b=>b.setAttribute('aria-pressed',b.lang===k));as[0].href='https://najeon-sky.tamiwriter.workers.dev/?lang='+k};
+// 메일: 누르면 메일 앱이 열리고, 메일 앱이 안 열리는 앱 안 브라우저를 위해 주소도 복사한다. 주소가 비어 있으면 버튼이 안 보인다
+const MAIL=['tamiwriter','naver.com'].join('@'),mail=D.getElementById('mail');let back;
+mail.onclick=()=>{navigator.clipboard?.writeText(MAIL).then(()=>{mail.textContent=T[D.documentElement.lang].m[3];clearTimeout(back);back=setTimeout(()=>mail.textContent=T[D.documentElement.lang].m[0],1600)},()=>{})};
+const set=k=>{clearTimeout(back);mail.hidden=MAIL.length<2;mail.textContent=T[k].m[0];mail.setAttribute('aria-label',T[k].m[1]);mail.href='mailto:'+MAIL+'?subject='+encodeURIComponent(T[k].m[2]);D.documentElement.lang=k;as.forEach((a,i)=>a.firstChild.data=T[k].l[i]);D.querySelector('.bio').textContent=T[k].bio;D.querySelector('meta[name=description]').content=T[k].bio;D.querySelector('.lang').setAttribute('aria-label',T[k].g);bs.forEach(b=>b.setAttribute('aria-pressed',b.lang===k));as[0].href='https://najeon-sky.tamiwriter.workers.dev/?lang='+k};
 let k=new URLSearchParams(location.search).get('lang');
 try{k=T[k]?k:localStorage.getItem('lang')}catch{}
 if(!T[k]){const n=(navigator.languages||[navigator.language]).map(s=>s.slice(0,2));k=n.includes('ko')?'ko':n[0]==='ja'?'ja':'en'}
